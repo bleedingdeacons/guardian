@@ -310,6 +310,9 @@ final class JwtVerifier
         return "\x03" . $this->derLength(strlen($contents)) . $contents;
     }
 
+    /**
+     * @param int<0, max> $length
+     */
     private function derLength(int $length): string
     {
         if ($length < 0x80) {
@@ -322,6 +325,7 @@ final class JwtVerifier
             $length >>= 8;
         }
 
-        return chr(0x80 | strlen($bytes)) . $bytes;
+        // At most PHP_INT_SIZE length bytes, so the count fits in the low bits.
+        return pack('C', 0x80 | strlen($bytes)) . $bytes;
     }
 }
